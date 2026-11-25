@@ -9,12 +9,12 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app import pinecone_index, search
+from app.answering import step6_retrieve as search, step6_retrieve_pinecone as pinecone_index
 from app.db import Base
-from app.embeddings import EmbeddingError
-from app.ingestion import ingest_document_version
+from app.prepare.step3_embed import EmbeddingError
+from app.prepare.step1_load import ingest_document_version
 from app.models import Chunk, ChunkEmbedding
-from app.pinecone_index import (
+from app.answering.step6_retrieve_pinecone import (
     OPEN_END, PineconeClient, PineconeError, PineconeFallbackIndex, PineconeIndex, date_number, sync_to_pinecone,
 )
 

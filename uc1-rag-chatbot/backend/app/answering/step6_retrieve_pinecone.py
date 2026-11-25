@@ -1,4 +1,8 @@
-"""Pinecone adapter for the SearchIndex interface.
+"""STEP 6 - RETRIEVE, Pinecone option  (and the upload half of STEP 4 - STORE)
+WHAT: the same retrieval, but the vectors live in Pinecone, a hosted vector shelf.
+WHY:  a hosted store scales to bigger libraries. It is optional: the local search is the default.
+
+Pinecone adapter for the SearchIndex interface.
 
 Pinecone holds only vectors, chunk ids and a few filter fields (version dates, jurisdiction).
 The text of every passage stays in our own database, which remains the source of truth.
@@ -14,10 +18,10 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .config import settings
-from .embeddings import EmbeddingError, embed_texts
-from .models import Chunk, ChunkEmbedding, Document, DocumentVersion
-from .search import FallbackIndex, SearchHit
+from ..config import settings
+from ..prepare.step3_embed import EmbeddingError, embed_texts
+from ..models import Chunk, ChunkEmbedding, Document, DocumentVersion
+from .step6_retrieve import FallbackIndex, SearchHit
 
 API_VERSION = "2025-10"
 OPEN_END = 99991231  # stands in for "no end date": Pinecone filters compare numbers, not nulls

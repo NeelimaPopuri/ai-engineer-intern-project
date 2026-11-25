@@ -1,4 +1,9 @@
-"""Ingest a source document version: store it, chunk it, and retire the version it replaces."""
+"""STEP 1 - LOAD  (Part 1: get the files ready)
+WHAT: bring one version of a document into the system, with the date it starts to apply.
+WHY:  the AI can only use files it has been given, and rules change over time, so every
+      version is kept with its dates and we can answer "as of" any day.
+
+Ingest a source document version: store it, chunk it, and retire the version it replaces."""
 
 import hashlib
 from datetime import date
@@ -6,8 +11,8 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .chunking import chunk_text
-from .models import Chunk, Document, DocumentVersion
+from .step2_chunk import chunk_text
+from ..models import Chunk, Document, DocumentVersion
 
 
 class IngestionError(ValueError):

@@ -1,4 +1,8 @@
-"""Date-aware version lookup: which version of a document was in force on a given day."""
+"""DATE RULE  (helper for STEP 6)
+WHAT: which version of a document was in force on a given day.
+WHY:  regulations change. An answer must use the rule that applied on the chosen date.
+
+Date-aware version lookup: which version of a document was in force on a given day."""
 
 import uuid
 from datetime import date
@@ -6,7 +10,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import DocumentVersion
+from ..models import DocumentVersion
 
 
 def version_in_force(session: Session, document_id: uuid.UUID, as_of: date) -> DocumentVersion | None:

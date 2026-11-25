@@ -1,4 +1,8 @@
-"""Chat model call (Gemini). The rest of the app only sees `generate`, so the provider can change here.
+"""STEP 9 - GENERATE  (Part 2)
+WHAT: send the question plus the chunks to the chat model (the LLM) and get the answer text.
+WHY:  the LLM turns the pages into a readable answer. It only knows what we put in the note.
+
+Chat model call (Gemini). The rest of the app only sees `generate`, so the provider can change here.
 
 If the main model is overloaded or gone, the call moves to a fallback model, so a busy moment on
 the provider's side does not become an error on the user's screen. The reply says which model
@@ -10,7 +14,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from .config import settings
+from ..config import settings
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 

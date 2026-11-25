@@ -9,14 +9,14 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .answer import answer_question
+from .answering.step8_augment_and_check import answer_question
 from .config import settings
 from .db import get_session
-from .embeddings import EmbeddingError
-from .llm import LLMError
+from .prepare.step3_embed import EmbeddingError
+from .answering.step9_generate import LLMError
 from .models import Citation, Conversation, Document, DocumentVersion
-from .pinecone_index import PineconeFallbackIndex
-from .search import FallbackIndex, LocalHybridIndex, SearchIndex
+from .answering.step6_retrieve_pinecone import PineconeFallbackIndex
+from .answering.step6_retrieve import FallbackIndex, LocalHybridIndex, SearchIndex
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("datafactz.uc1")

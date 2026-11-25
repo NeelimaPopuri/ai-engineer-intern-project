@@ -1,7 +1,7 @@
 """Create embeddings for chunks that do not have one yet.
 
-Run from the backend folder, after load_sources.py:
-    .venv\\Scripts\\python.exe ..\\scripts\\embed_chunks.py [--limit N]
+Run from the backend folder, after 2_load_and_chunk.py:
+    .venv\\Scripts\\python.exe ..\\scripts\\3_embed_and_store.py [--limit N]
 
 Safe to stop and re-run: finished chunks are skipped.
 """
@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 from sqlalchemy import select  # noqa: E402
 
 from app.db import SessionLocal  # noqa: E402
-from app.embeddings import EMBEDDING_MODEL, EmbeddingError, embed_texts  # noqa: E402
+from app.prepare.step3_embed import EMBEDDING_MODEL, EmbeddingError, embed_texts  # noqa: E402
 from app.models import Chunk, ChunkEmbedding, DocumentVersion  # noqa: E402
 
 SAVE_EVERY = 100

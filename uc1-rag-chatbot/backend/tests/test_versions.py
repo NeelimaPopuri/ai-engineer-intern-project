@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.db import Base
 from app.main import app
 from app.models import Chunk, Citation, Conversation, Document, DocumentVersion, Message
-from app.versions import version_in_force
+from app.answering.date_rule import version_in_force
 
 HEADERS = {"X-API-Key": os.environ["APP_API_KEY"]}
 

@@ -1,7 +1,7 @@
 """Fetch public source documents as plain text and record where each one came from.
 
 Run from the backend folder:
-    .venv\\Scripts\\python.exe ..\\scripts\\collect_sources.py
+    .venv\\Scripts\\python.exe ..\\scripts\\1_collect_sources.py
 
 Two routes are used:
 - Web pages (European Commission, EFRAG): fetched directly.

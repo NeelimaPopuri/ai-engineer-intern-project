@@ -1,4 +1,9 @@
-"""Rerank step: re-sort the retrieved chunks so the best evidence comes first.
+"""STEP 7 - RERANK  (Part 2)
+WHAT: re-sort the retrieved chunks so the best evidence comes first, then keep the top few.
+WHY:  retrieval is fast but rough. A closer look puts the strongest chunk first and keeps the
+      prompt short.
+
+Rerank step: re-sort the retrieved chunks so the best evidence comes first.
 
 Retrieval casts a wide net (meaning search is fast but coarse). Reranking then looks at each
 candidate more closely against the question and puts the strongest ones at the top, so the
@@ -10,7 +15,7 @@ many appear in the chunk's heading. A cross-encoder or an LLM reranker would rep
 without touching the callers.
 """
 
-from .search import SearchHit, tokenize
+from .step6_retrieve import SearchHit, tokenize
 
 # How much each signal counts. They add up to 1.0.
 W_MEANING = 0.5

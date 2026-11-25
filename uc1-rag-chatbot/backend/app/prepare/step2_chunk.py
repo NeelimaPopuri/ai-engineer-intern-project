@@ -1,4 +1,8 @@
-"""Structure-aware chunking.
+"""STEP 2 - CHUNK  (Part 1)
+WHAT: cut a document into small pieces, at its own headings (Article, Section...).
+WHY:  a small piece is easy to find and easy to cite. A whole book is neither.
+
+Structure-aware chunking.
 
 Documents are split at their own headings (Article, Section, Chapter, Annex or a
 markdown heading) so a citation can point to a real part of the source. A section

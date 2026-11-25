@@ -11,12 +11,12 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app import main
-from app.answer import REFUSAL_TEXT, answer_question
+from app.answering.step8_augment_and_check import REFUSAL_TEXT, answer_question
 from app.db import Base, get_session
-from app.ingestion import ingest_document_version
-from app.llm import LLMError, LLMReply
+from app.prepare.step1_load import ingest_document_version
+from app.answering.step9_generate import LLMError, LLMReply
 from app.models import Chunk, Conversation, Message
-from app.search import SearchHit
+from app.answering.step6_retrieve import SearchHit
 
 HEADERS = {"X-API-Key": "test-app-key"}
 
@@ -166,7 +166,7 @@ def test_ask_requires_api_key(client):
 
 
 def test_conversation_round_trip(client, monkeypatch):
-    monkeypatch.setattr("app.answer.generate", reply("Large companies must report [1]."))
+    monkeypatch.setattr("app.answering.step8_augment_and_check.generate", reply("Large companies must report [1]."))
     created = client.post("/api/v1/conversations", json={"jurisdiction": "EU"}, headers=HEADERS)
     assert created.status_code == 201
     cid = created.json()["id"]
@@ -192,7 +192,7 @@ def test_provider_failure_is_502(client, monkeypatch):
     def fail(prompt):
         raise LLMError("down")
 
-    monkeypatch.setattr("app.answer.generate", fail)
+    monkeypatch.setattr("app.answering.step8_augment_and_check.generate", fail)
     cid = client.post("/api/v1/conversations", json={}, headers=HEADERS).json()["id"]
     res = client.post(f"/api/v1/conversations/{cid}/messages", json={"question": "Who must report?"}, headers=HEADERS)
     assert res.status_code == 502

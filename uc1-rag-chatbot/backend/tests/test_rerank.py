@@ -1,7 +1,7 @@
 from datetime import date
 
-from app.rerank import rerank
-from app.search import SearchHit
+from app.answering.step7_rerank import rerank
+from app.answering.step6_retrieve import SearchHit
 
 
 def hit(text, *, vector=0.7, keyword=1.0, section=None, name="Rule"):

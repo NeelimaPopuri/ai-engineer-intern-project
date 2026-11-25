@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app.chunking import chunk_text, estimate_tokens
+from app.prepare.step2_chunk import chunk_text, estimate_tokens
 from app.db import Base
-from app.ingestion import IngestionError, ingest_document_version
+from app.prepare.step1_load import IngestionError, ingest_document_version
 from app.models import Chunk
-from app.versions import version_in_force
+from app.answering.date_rule import version_in_force
 
 SAMPLE = """Preamble text before any heading.
 

@@ -1,4 +1,9 @@
-"""Hybrid search behind one interface.
+"""STEP 6 - RETRIEVE  (Part 2: answer a question). STEP 5 (embed the question) happens inside
+the search classes below, through `self.embed`.
+WHAT: find the chunks closest in meaning to the question, among versions valid on the chosen date.
+WHY:  the AI should only see the few pages that matter, not the whole library.
+
+Hybrid search behind one interface.
 
 `SearchIndex` is what the rest of the app depends on. `LocalHybridIndex` is the pilot
 implementation (keyword scoring plus vector similarity, merged by rank). An Azure AI Search
@@ -16,8 +21,8 @@ import numpy as np
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from .embeddings import EmbeddingError, embed_texts
-from .models import Chunk, ChunkEmbedding, Document, DocumentVersion
+from ..prepare.step3_embed import EmbeddingError, embed_texts
+from ..models import Chunk, ChunkEmbedding, Document, DocumentVersion
 
 _WORD = re.compile(r"[a-z0-9]+")
 _STOPWORDS = frozenset(

@@ -6,7 +6,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 import httpx
 import pytest
 
-from app import llm
+from app.answering import step9_generate as llm
 
 
 class FakeResponse:

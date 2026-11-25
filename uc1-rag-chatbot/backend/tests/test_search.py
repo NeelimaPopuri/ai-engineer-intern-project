@@ -9,9 +9,9 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from app.db import Base
-from app.ingestion import ingest_document_version
+from app.prepare.step1_load import ingest_document_version
 from app.models import Chunk, ChunkEmbedding
-from app.search import LocalHybridIndex, tokenize
+from app.answering.step6_retrieve import LocalHybridIndex, tokenize
 
 # Tiny fake embedder: a 3-number vector from keyword presence, so no real model is called.
 def fake_embed(texts, *, is_query=False):

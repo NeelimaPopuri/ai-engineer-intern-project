@@ -1,7 +1,7 @@
 """Run the evaluation questions against the real search and model, then write a results report.
 
 Run from the backend folder:
-    .venv\Scripts\python.exe ..\scripts\run_eval.py
+    .venv\Scripts\python.exe ..\scripts\5_evaluate.py
 
 Nothing is saved to the database (the run is rolled back). Results go to docs/evaluation-results.md.
 """
@@ -17,13 +17,13 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from sqlalchemy import func, select  # noqa: E402
 
-from app.answer import answer_question  # noqa: E402
+from app.answering.step8_augment_and_check import answer_question  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 from app.config import settings  # noqa: E402
-from app.llm import LLMError  # noqa: E402
+from app.answering.step9_generate import LLMError  # noqa: E402
 from app.models import Chunk, ChunkEmbedding, Conversation  # noqa: E402
-from app.pinecone_index import PineconeFallbackIndex  # noqa: E402
-from app.search import FallbackIndex, LocalHybridIndex  # noqa: E402
+from app.answering.step6_retrieve_pinecone import PineconeFallbackIndex  # noqa: E402
+from app.answering.step6_retrieve import FallbackIndex, LocalHybridIndex  # noqa: E402
 
 
 # Paid-tier prices in USD per 1M tokens (input, output), read from the Gemini pricing page on 2026-11-19.

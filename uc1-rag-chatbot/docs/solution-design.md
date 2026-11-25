@@ -47,7 +47,7 @@ Every arrow is one call. Steps 1 to 6 run in order for each question. The ingest
 |---|---|
 | React app | Chat screen, filters (country, date), citation panel, conversation list. Shares the DataFactZ layout shell from Day 1. |
 | FastAPI routers | HTTP only: validate input, check the API key, return typed responses. No business logic. |
-| Services | Search (`search.py`: date filtering and ranking), answers (`answer.py`: prompt, model call, citation checks), ingestion (`ingestion.py`: split, version, store), embeddings (`embeddings.py`). |
+| Services | Search (`answering/step6_retrieve.py`: date filtering and ranking), answers (`answering/step8_augment_and_check.py`: prompt, model call, citation checks), ingestion (`prepare/step1_load.py`: split, version, store), embeddings (`prepare/step3_embed.py`). |
 | Data access | PostgreSQL through SQLAlchemy; Azure AI Search through its client. |
 | PostgreSQL | System of record: documents, versions, chunks, conversations, messages, citations. |
 | Search index | Finds relevant chunks by meaning after filtering by date and country; falls back to keywords when a question cannot be embedded. Pilot: in-memory vector index. Target: Azure AI Search. |

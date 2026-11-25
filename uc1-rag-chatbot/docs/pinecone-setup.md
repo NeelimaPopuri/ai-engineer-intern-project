@@ -27,7 +27,7 @@ From `uc1-rag-chatbot\backend`:
 
 ```powershell
 # 6. copy the 1,830 stored vectors to Pinecone (about 5.6 MB, safe to repeat)
-.\.venv\Scripts\python.exe ..\scripts\sync_pinecone.py
+.\.venv\Scripts\python.exe ..\scripts\4_sync_pinecone_optional.py
 
 # 7. switch the app to Pinecone: add this line to .env, then restart the backend
 SEARCH_BACKEND=pinecone
@@ -40,7 +40,7 @@ To go back, set `SEARCH_BACKEND=vector` or delete the line.
 ## Behaviour to know
 
 - **Fallback.** If Pinecone is not configured, unreachable, or the question cannot be embedded, search falls back to the local vector search and then to keywords. The app keeps answering.
-- **Stale dates cannot leak.** Pinecone stores each chunk's version dates from the last sync. After ingesting a new document version, run `sync_pinecone.py` again. Even before you do, every hit is re-checked against our database, so a superseded rule is dropped and never shown as current.
+- **Stale dates cannot leak.** Pinecone stores each chunk's version dates from the last sync. After ingesting a new document version, run `4_sync_pinecone_optional.py` again. Even before you do, every hit is re-checked against our database, so a superseded rule is dropped and never shown as current.
 - **Quota.** Each question still costs one Gemini embedding request, the same as local vector search.
 - **Cost.** Check Pinecone's pricing page for the current free plan limits. 1,830 vectors of 768 numbers is about 5.6 MB, which is tiny.
 - **Privacy.** The library is public documents. Pinecone receives vectors and ids, not text. Do not store client material in it without checking the terms and data location with your mentor.

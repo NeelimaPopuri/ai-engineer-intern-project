@@ -1,4 +1,9 @@
-"""Text to vector, through the Gemini embedding API. Everything else calls `embed_texts`,
+"""STEP 3 - EMBED  (Part 1), reused as STEP 5 (Part 2)
+WHAT: turn text into numbers that capture its meaning.
+WHY:  computers compare numbers, not meaning. Chunks and questions must use the SAME
+      converter, so similar meanings end up close together on the same map.
+
+Text to vector, through the Gemini embedding API. Everything else calls `embed_texts`,
 so swapping the provider (for example Azure OpenAI) changes this one file."""
 
 import hashlib
@@ -9,7 +14,7 @@ from pathlib import Path
 
 import httpx
 
-from .config import settings
+from ..config import settings
 
 EMBEDDING_MODEL = "gemini-embedding-001"
 DIMENSIONS = 768

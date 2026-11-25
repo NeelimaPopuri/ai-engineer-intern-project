@@ -9,12 +9,12 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app import search
+from app.answering import step6_retrieve as search
 from app.db import Base
-from app.embeddings import EmbeddingError
-from app.ingestion import ingest_document_version
+from app.prepare.step3_embed import EmbeddingError
+from app.prepare.step1_load import ingest_document_version
 from app.models import Chunk, ChunkEmbedding
-from app.search import FallbackIndex, VectorIndex
+from app.answering.step6_retrieve import FallbackIndex, VectorIndex
 
 # Fake embedder: one axis per topic word, so similarity is easy to predict.
 AXES = ["tax", "report", "water"]

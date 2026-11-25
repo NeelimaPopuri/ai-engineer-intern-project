@@ -1,4 +1,9 @@
-"""Answer one question: search, check the evidence, ask the model, validate the citations."""
+"""STEP 8 - AUGMENT and STEP 10 - CHECK  (Part 2). `answer_question` runs steps 5 to 10 in order.
+AUGMENT WHY: the AI never read our files, so we staple the found chunks to the question.
+CHECK WHY:   never trust a model's citations blindly. Refuse when evidence is weak, and reject
+             answers that cite sources we did not supply.
+
+Answer one question: search, check the evidence, ask the model, validate the citations."""
 
 import re
 import time
@@ -7,10 +12,10 @@ from typing import Callable
 
 from sqlalchemy.orm import Session
 
-from .llm import LLMReply, generate
-from .models import Citation, Conversation, Message
-from .rerank import rerank
-from .search import SearchHit, SearchIndex
+from .step9_generate import LLMReply, generate
+from ..models import Citation, Conversation, Message
+from .step7_rerank import rerank
+from .step6_retrieve import SearchHit, SearchIndex
 
 # Below this best vector similarity the library is treated as having no relevant evidence.
 # Starting value from manual checks; tune it on the evaluation set.

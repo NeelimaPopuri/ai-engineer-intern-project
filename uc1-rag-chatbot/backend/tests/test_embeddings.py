@@ -6,7 +6,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 import httpx
 import pytest
 
-from app import embeddings
+from app.prepare import step3_embed as embeddings
 
 
 class FakeResponse:
