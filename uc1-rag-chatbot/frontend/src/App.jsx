@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, BookOpen, CalendarDays, Loader2, Send, ShieldAlert } from "lucide-react";
+import Guide from "./Guide";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -56,6 +57,12 @@ function Message({ m }) {
         </p>
       )}
       <p className="whitespace-pre-wrap leading-relaxed">{m.content}</p>
+      {refused && (
+        <p className="mt-3 text-xs leading-relaxed text-slate-400">
+          This tool only knows EU sustainability reporting rules (the CSRD and the ESRS standards). Ask who must report, when, or what must be
+          reported, name a rule or article, and check the date matches your question.
+        </p>
+      )}
       {m.citations.length > 0 && (
         <>
           <p className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-400">
@@ -93,6 +100,16 @@ export default function App() {
       setConversationId(null);
       setMessages([]);
     };
+  }
+
+  // An example sets its own date, so it starts a fresh conversation like any filter change.
+  function pickExample(item) {
+    setAsOf(item.asOf);
+    setConversationId(null);
+    setMessages([]);
+    setQuestion(item.q);
+    setError(null);
+    document.getElementById("q")?.focus();
   }
 
   async function submit(e) {
@@ -135,27 +152,25 @@ export default function App() {
       </p>
 
       <div className="card mt-6 flex flex-wrap items-end gap-4 p-4 text-sm">
-        <label className="flex flex-col gap-1">
+        <label className="flex max-w-[16rem] flex-col gap-1">
           <span className="flex items-center gap-1 text-xs text-slate-400">
             <CalendarDays size={14} strokeWidth={2} /> Answer as of
           </span>
           <input type="date" value={asOf} onChange={changeFilter(setAsOf)} className="rounded-md border border-white/10 bg-black/20 p-2" />
+          <span className="text-[11px] leading-snug text-slate-500">Rules change. The answer uses the version in force on this date.</span>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex max-w-[16rem] flex-col gap-1">
           <span className="text-xs text-slate-400">Jurisdiction</span>
           <select value={jurisdiction} onChange={changeFilter(setJurisdiction)} className="rounded-md border border-white/10 bg-black/20 p-2">
             <option value="EU">EU</option>
             <option value="">All</option>
           </select>
+          <span className="text-[11px] leading-snug text-slate-500">The legal area to search. The library holds EU texts only.</span>
         </label>
       </div>
 
       <section className="mt-6 flex flex-1 flex-col gap-4" aria-live="polite">
-        {messages.length === 0 && (
-          <p className="text-sm text-slate-400">
-            Try asking what net turnover and employee numbers Member States can use to exempt undertakings, then change the date to 2024 and ask again.
-          </p>
-        )}
+        {messages.length === 0 && !loading && <Guide today={today} onPick={pickExample} />}
         {messages.map((m) => (
           <Message key={m.id} m={m} />
         ))}
@@ -187,7 +202,7 @@ export default function App() {
           }}
           rows={2}
           maxLength={1000}
-          placeholder="Ask a question about the reporting rules"
+          placeholder="For example: Who must report under the CSRD, and from when?"
           className="flex-1 rounded-md border border-white/10 bg-black/20 p-3 text-sm"
         />
         <button
@@ -199,6 +214,9 @@ export default function App() {
           Ask
         </button>
       </form>
+      <p className="mt-2 text-center text-[11px] text-slate-500">
+        Ask about EU sustainability reporting rules: who must report, when, what, or how the rules changed. General questions are declined.
+      </p>
     </main>
   );
 }
