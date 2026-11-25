@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from .llm import LLMReply, generate
 from .models import Citation, Conversation, Message
+from .rerank import rerank
 from .search import SearchHit, SearchIndex
 
 # Below this best vector similarity the library is treated as having no relevant evidence.
@@ -16,7 +17,8 @@ from .search import SearchHit, SearchIndex
 MIN_VECTOR_SCORE = 0.6
 # Used for chunks that have no vector (embedding quota), where only keyword evidence exists.
 MIN_KEYWORD_SCORE = 8.0
-TOP_K = 6
+TOP_K = 6  # chunks that reach the prompt, after reranking
+CANDIDATES = 12  # chunks retrieved before reranking; the best TOP_K of these are kept
 
 REFUSAL_TEXT = (
     "I could not find enough support in the source library to answer this reliably for the selected date. "
@@ -108,7 +110,8 @@ def answer_question(
     as_of = as_of or conversation.as_of_date or date.today()
     session.add(Message(conversation_id=conversation.id, role="user", content=question))
 
-    hits = index.search(question, as_of=as_of, jurisdiction=conversation.jurisdiction_filter, top_k=TOP_K)
+    candidates = index.search(question, as_of=as_of, jurisdiction=conversation.jurisdiction_filter, top_k=CANDIDATES)
+    hits = rerank(question, candidates)[:TOP_K]
     if not any(_has_evidence(h) for h in hits):
         return _save_answer(session, conversation, REFUSAL_TEXT, "insufficient_evidence", hits, [], None, started)
 
