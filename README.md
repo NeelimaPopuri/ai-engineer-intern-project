@@ -5,6 +5,6 @@ Production-style AI solutions built during the DataFactZ AI Engineering Training
 | Project | Pattern | Status |
 |---|---|---|
 | [Day 1: Hello World](day1-hello-world) | FastAPI + React + LLM smoke test | Complete |
-| UC1: RAG Knowledge Chatbot | Retrieval-augmented generation | Planned |
+| [UC1: RAG Knowledge Chatbot](uc1-rag-chatbot/) | Retrieval-augmented generation | Complete |
 | UC2: Document Extraction | Document intelligence | Planned |
 | UC3: Breach Analytics | Agentic document intelligence | Planned |
