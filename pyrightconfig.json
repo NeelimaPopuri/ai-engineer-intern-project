@@ -1,0 +1,35 @@
+{
+  "pythonVersion": "3.12",
+  "pythonPlatform": "Windows",
+  "reportMissingModuleSource": "none",
+  "executionEnvironments": [
+    {
+      "root": "uc1-rag-chatbot/backend",
+      "extraPaths": [
+        "uc1-rag-chatbot/backend",
+        "uc1-rag-chatbot/backend/.venv/Lib/site-packages"
+      ]
+    },
+    {
+      "root": "uc2-document-intelligence/backend",
+      "extraPaths": [
+        "uc2-document-intelligence/backend",
+        "uc2-document-intelligence/backend/.venv/Lib/site-packages"
+      ]
+    },
+    {
+      "root": "uc1-rag-chatbot/scripts",
+      "extraPaths": [
+        "uc1-rag-chatbot/backend",
+        "uc1-rag-chatbot/backend/.venv/Lib/site-packages"
+      ]
+    },
+    {
+      "root": "day1-hello-world/backend",
+      "extraPaths": [
+        "day1-hello-world/backend",
+        "day1-hello-world/backend/.venv/Lib/site-packages"
+      ]
+    }
+  ]
+}

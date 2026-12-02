@@ -1,0 +1,61 @@
+# Use Case 2: Boring log extraction for Terracon (document intelligence)
+
+Turns scanned geotechnical reports into structured boring-log data: boring ID, location, depth intervals, soil description (USCS), SPT blow counts, groundwater depth and lab results. Every value keeps a link to the page it came from and a confidence score, and low-confidence values go to an engineer for review.
+
+**Client scenario:** Terracon holds 60+ years of subsurface exploration data, much of it in paper and scanned PDF reports. Its site-intelligence products (Stage1, Compass, 3D site models) need that data as rows, not pages. See the [problem statement](docs/problem-statement.md), written in STAR format.
+
+**Stack plan:** Python 3.12, FastAPI, SQLAlchemy with Alembic (SQLite locally), React (Vite) for the review screen.
+Extraction runs in two modes, switched with `EXTRACTOR` in `.env`:
+
+- `rules` (free, default): pdfplumber for digital text, Tesseract OCR for scans, then rules and regular expressions.
+- `claude` (later): Claude vision reads page images and returns fields as JSON, for handwritten and unusual layouts.
+
+**Status:** Step 1 of the build. Folder, problem statement and settings are in place; no pipeline code yet.
+
+## How the project is organised: it follows the pipeline
+
+Same layout idea as UC1: folders and file names follow the data flow, and every module starts with a **STEP / WHAT / WHY** note.
+
+```
+PART 1: READ THE REPORT (per PDF)                      backend/app/extract/
+  1 Ingest  -> 2 Classify -> 3 Read text -> 4 Extract fields
+  step1_*      step2_*       step3_*        step4_rules / step4_claude
+
+PART 2: TRUST AND USE THE DATA                         backend/app/review/
+  5 Validate -> 6 Store -> 7 Review -> 8 Export
+  step5_*       models.py   API + UI    step8_* (CSV, later DIGGS XML)
+```
+
+| Step | What happens | Why we need it | File (planned) |
+|---|---|---|---|
+| 1 Ingest | Take a whole report PDF, record its hash and page count | Re-running the same file must not duplicate data | `extract/step1_ingest.py` |
+| 2 Classify | Label each page: boring log, lab results, site plan, text | Only a few pages in a 100-page report are logs | `extract/step2_classify.py` |
+| 3 Read text | Use the PDF's text layer; OCR the page if there is none | Old reports are scans with no text layer | `extract/step3_read.py` |
+| 4 Extract | Turn a log page into rows: depths, soil, SPT N, water level | This is the data Stage1 and the models need | `extract/step4_rules.py`, `extract/step4_claude.py` |
+| 5 Validate | Check depths increase, N values are sensible, units are set; score confidence | Never trust extracted numbers blindly | `review/step5_validate.py` |
+| 6 Store | Save borings, samples and lab results with page references | One searchable database for all reports | `models.py` |
+| 7 Review | Engineer sees flagged values next to the page image and fixes them | A person signs off before data is reused | `main.py`, `frontend/` |
+| 8 Export | Write CSV now; DIGGS XML later for gINT/OpenGround | The data has to flow into Terracon's tools | `review/step8_export.py` |
+
+## Documents
+
+- [Problem statement (STAR)](docs/problem-statement.md)
+
+## Run it
+
+Nothing to run yet. From Step 2 on:
+
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+```
+
+Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from the UB Mannheim build and set `TESSERACT_CMD` in `.env`.
+
+## Build log
+
+| Step | Commit message | What it adds |
+|---|---|---|
+| 1 | `UC2 step 1: scaffold project and STAR problem statement` | This README, problem statement, settings, requirements |
+| 2 | (next) | Sample public boring-log PDFs and the ingest step |
