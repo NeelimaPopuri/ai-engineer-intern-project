@@ -61,7 +61,10 @@ def ingest_report(session: Session, path: str | Path) -> Report:
             text = ""
         chars = len("".join(text.split()))
         report.pages.append(
-            Page(page_number=number, has_text_layer=chars >= MIN_TEXT_CHARS, char_count=chars)
+            Page(
+                page_number=number, has_text_layer=chars >= MIN_TEXT_CHARS,
+                char_count=chars, text=text,
+            )
         )
 
     session.add(report)

@@ -10,7 +10,7 @@ Extraction runs in two modes, switched with `EXTRACTOR` in `.env`:
 - `rules` (free, default): pypdf for digital text (pure Python, so Windows Application Control does not block it), Tesseract OCR for scans, then rules and regular expressions.
 - `claude` (later): Claude vision reads page images and returns fields as JSON, for handwritten and unusual layouts.
 
-**Status:** Step 2 of the build. Pipeline step 1 (ingest) works on a synthetic sample report; 5 tests pass.
+**Status:** Step 3 of the build. Pipeline steps 1 (ingest) and 2 (classify) work on a synthetic sample report; 12 tests pass.
 
 ## How the project is organised: it follows the pipeline
 
@@ -19,6 +19,7 @@ Same layout idea as UC1: folders and file names follow the data flow, and every 
 ```
 PART 1: READ THE REPORT (per PDF)                      backend/app/extract/
   1 Ingest  -> 2 Classify -> 3 Read text -> 4 Extract fields
+               (scanned pages are labelled needs_ocr, then classified again after step 3)
   step1_*      step2_*       step3_*        step4_rules / step4_claude
 
 PART 2: TRUST AND USE THE DATA                         backend/app/review/
@@ -29,7 +30,7 @@ PART 2: TRUST AND USE THE DATA                         backend/app/review/
 | Step | What happens | Why we need it | File (planned) |
 |---|---|---|---|
 | 1 Ingest | Take a whole report PDF, record its hash, page count and which pages are scans | Re-running the same file must not duplicate data | `extract/step1_ingest.py`, `scripts/1_ingest_reports.py` |
-| 2 Classify | Label each page: boring log, lab results, site plan, text | Only a few pages in a 100-page report are logs | `extract/step2_classify.py` |
+| 2 Classify | Label each page: boring log, lab results, site plan, text, or needs OCR; with a confidence and the clues used | Only a few pages in a 100-page report are logs | `extract/step2_classify.py`, `scripts/2_classify_pages.py` |
 | 3 Read text | Use the PDF's text layer; OCR the page if there is none | Old reports are scans with no text layer | `extract/step3_read.py` |
 | 4 Extract | Turn a log page into rows: depths, soil, SPT N, water level | This is the data Stage1 and the models need | `extract/step4_rules.py`, `extract/step4_claude.py` |
 | 5 Validate | Check depths increase, N values are sensible, units are set; score confidence | Never trust extracted numbers blindly | `review/step5_validate.py` |
@@ -51,8 +52,11 @@ python -m venv .venv                                         # first time only
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
 .venv/Scripts/python.exe ../scripts/0_make_sample_report.py   # writes data/samples/synthetic_report_01.pdf
 .venv/Scripts/python.exe ../scripts/1_ingest_reports.py       # step 1 on every PDF in data/samples
+.venv/Scripts/python.exe ../scripts/2_classify_pages.py       # step 2: label every new page
 .venv/Scripts/python.exe -m pytest                            # tests
 ```
+
+There are no database migrations yet. When a step adds columns, delete `backend/uc2.db` and run the scripts again (it only holds data rebuilt from the PDFs).
 
 The sample report is synthetic (fictional data, clearly labelled) with four pages: text, boring log B-1, lab results, and boring log B-2 as an image only to imitate a scan.
 
@@ -64,4 +68,5 @@ Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from 
 |---|---|---|
 | 1 | `UC2 step 1: scaffold project and STAR problem statement` | This README, problem statement, settings, requirements |
 | 2 | `UC2 step 2: ingest PDFs and record pages` | Database tables (reports, pages), ingest step, synthetic sample report, 5 tests |
-| 3 | (next) | Classify pages: boring log, lab results, text |
+| 3 | `UC2 step 3: classify pages with explainable keyword rules` | Page classifier with confidence and clues, page text stored at ingest, 7 new tests |
+| 4 | (next) | Extract boring-log fields from text pages with rules |
