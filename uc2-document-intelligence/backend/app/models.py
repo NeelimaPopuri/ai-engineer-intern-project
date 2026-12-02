@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import JSON, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -49,3 +49,52 @@ class Page(Base):
     page_type_reasons: Mapped[str | None] = mapped_column(Text, default=None)  # matched clues
 
     report: Mapped[Report] = relationship(back_populates="pages")
+
+
+class Boring(Base):
+    """One boring (borehole) read from a boring-log page. Every value keeps its source page."""
+
+    __tablename__ = "borings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    report_id: Mapped[int] = mapped_column(ForeignKey("reports.id"))
+    page_id: Mapped[int] = mapped_column(ForeignKey("pages.id"), unique=True)
+    extractor: Mapped[str] = mapped_column(String(20))  # "rules" or "claude"
+
+    boring_id: Mapped[str | None] = mapped_column(String(30))
+    project_no: Mapped[str | None] = mapped_column(String(50))
+    latitude: Mapped[float | None]
+    longitude: Mapped[float | None]
+    surface_elev_ft: Mapped[float | None]
+    date_drilled: Mapped[str | None] = mapped_column(String(20))  # as printed; dates vary by era
+    drill_method: Mapped[str | None] = mapped_column(String(80))
+    water_while_drilling_ft: Mapped[float | None]
+    water_after_drilling_ft: Mapped[float | None]
+    total_depth_ft: Mapped[float | None]
+
+    # {"boring_id": 0.95, ...}: how sure the extractor is about each field (0 to 1)
+    field_confidence: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    layers: Mapped[list["Layer"]] = relationship(
+        back_populates="boring", cascade="all, delete-orphan", order_by="Layer.top_ft"
+    )
+
+
+class Layer(Base):
+    """One row of the log: a soil stratum with its sample and SPT result, if any."""
+
+    __tablename__ = "layers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    boring_pk: Mapped[int] = mapped_column(ForeignKey("borings.id"))
+    top_ft: Mapped[float]
+    bottom_ft: Mapped[float]
+    description: Mapped[str] = mapped_column(Text)
+    uscs: Mapped[str | None] = mapped_column(String(10))
+    sample_id: Mapped[str | None] = mapped_column(String(20))
+    blows: Mapped[str | None] = mapped_column(String(30))  # e.g. "3-4-5" per 6 inches
+    n_value: Mapped[int | None]
+    confidence: Mapped[float]
+    notes: Mapped[str | None] = mapped_column(Text)  # why confidence was lowered
+
+    boring: Mapped[Boring] = relationship(back_populates="layers")
