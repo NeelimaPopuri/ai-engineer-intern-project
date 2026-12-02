@@ -77,9 +77,14 @@ class Boring(Base):
 
     # {"boring_id": 0.95, ...}: how sure the extractor is about each field (0 to 1)
     field_confidence: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Set by validation: "auto_ok" (nothing to check) or "needs_review"
+    review_status: Mapped[str | None] = mapped_column(String(20), default=None)
 
     layers: Mapped[list["Layer"]] = relationship(
         back_populates="boring", cascade="all, delete-orphan", order_by="Layer.top_ft"
+    )
+    review_items: Mapped[list["ReviewItem"]] = relationship(
+        back_populates="boring", cascade="all, delete-orphan"
     )
 
 
@@ -101,3 +106,22 @@ class Layer(Base):
     notes: Mapped[str | None] = mapped_column(Text)  # why confidence was lowered
 
     boring: Mapped[Boring] = relationship(back_populates="layers")
+
+
+class ReviewItem(Base):
+    """One thing an engineer should check: a low-confidence value or a failed sanity check."""
+
+    __tablename__ = "review_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    boring_pk: Mapped[int] = mapped_column(ForeignKey("borings.id"))
+    layer_id: Mapped[int | None] = mapped_column(ForeignKey("layers.id", ondelete="CASCADE"))
+    field: Mapped[str] = mapped_column(String(40))  # e.g. "surface_elev_ft" or "layer.n_value"
+    value: Mapped[str | None] = mapped_column(Text)  # the extracted value, as text
+    confidence: Mapped[float | None]
+    reason: Mapped[str] = mapped_column(Text)
+    severity: Mapped[str] = mapped_column(String(10))  # "error" (likely wrong) or "check"
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open, accepted, corrected
+    corrected_value: Mapped[str | None] = mapped_column(Text)
+
+    boring: Mapped[Boring] = relationship(back_populates="review_items")

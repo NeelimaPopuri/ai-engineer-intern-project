@@ -10,7 +10,7 @@ Extraction runs in two modes, switched with `EXTRACTOR` in `.env`:
 - `rules` (free, default): pypdf for digital text (pure Python, so Windows Application Control does not block it), Tesseract OCR for scans, then rules and regular expressions.
 - `claude` (later): Claude vision reads page images and returns fields as JSON, for handwritten and unusual layouts.
 
-**Status:** Step 5 of the build. Part 1 runs end to end on the free engine: ingest, classify, OCR for scanned pages, and rules extraction. Both borings in the synthetic sample report are read correctly, including the scanned one; 25 tests pass.
+**Status:** Step 6 of the build. The pipeline runs end to end on the free engine: ingest, classify, OCR, extract, validate and CSV export. Both borings in the synthetic sample report are read correctly and pass every check; 36 tests pass. Next: the review screen (step 7).
 
 ## How the project is organised: it follows the pipeline
 
@@ -33,10 +33,10 @@ PART 2: TRUST AND USE THE DATA                         backend/app/review/
 | 2 Classify | Label each page: boring log, lab results, site plan, text, or needs OCR; with a confidence and the clues used | Only a few pages in a 100-page report are logs | `extract/step2_classify.py`, `scripts/2_classify_pages.py` |
 | 3 Read text | Pages with no text layer: take the page image and read it with Tesseract OCR, with a confidence score; then classify again | Old reports are scans with no text layer | `extract/step3_read.py`, `scripts/3_ocr_pages.py` |
 | 4 Extract | Turn a log page into a boring (ID, project, location, elevation, date, method, water levels) and layers (depths, description, USCS, sample, blows, N), each with a confidence | This is the data Stage1 and the models need | `extract/step4_rules.py`, `scripts/4_extract_borings.py`; `extract/step4_claude.py` later |
-| 5 Validate | Check depths increase, N values are sensible, units are set; score confidence | Never trust extracted numbers blindly | `review/step5_validate.py` |
+| 5 Validate | Engineering checks (layer gaps and overlaps, N 0 to 100, water inside the hole, US coordinates, realistic elevation and year, USCS symbol matches the soil named) plus low-confidence and missing values, into a review list | Never trust extracted numbers blindly | `review/step5_validate.py`, `scripts/5_validate_borings.py` |
 | 6 Store | Save borings, samples and lab results with page references | One searchable database for all reports | `models.py` |
 | 7 Review | Engineer sees flagged values next to the page image and fixes them | A person signs off before data is reused | `main.py`, `frontend/` |
-| 8 Export | Write CSV now; DIGGS XML later for gINT/OpenGround | The data has to flow into Terracon's tools | `review/step8_export.py` |
+| 8 Export | Write borings.csv, layers.csv and review_items.csv, each row traced to its report and page; DIGGS XML later | The data has to flow into Terracon's tools | `review/step8_export.py`, `scripts/8_export_csv.py` |
 
 ## Documents
 
@@ -56,6 +56,8 @@ python -m venv .venv                                         # first time only
 .venv/Scripts/python.exe ../scripts/2_classify_pages.py       # step 2: label every new page
 .venv/Scripts/python.exe ../scripts/3_ocr_pages.py            # step 3: OCR scanned pages, then classify them
 .venv/Scripts/python.exe ../scripts/4_extract_borings.py      # step 4: read every boring-log page
+.venv/Scripts/python.exe ../scripts/5_validate_borings.py     # step 5: checks and review list
+.venv/Scripts/python.exe ../scripts/8_export_csv.py           # step 8: CSV files in data/exports
 .venv/Scripts/python.exe -m pytest                            # tests
 ```
 
@@ -74,4 +76,5 @@ Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from 
 | 3 | `UC2 step 3: classify pages with explainable keyword rules` | Page classifier with confidence and clues, page text stored at ingest, 7 new tests |
 | 4 | `UC2 step 4: extract boring and layer fields with rules` | Boring and layer tables, rules extractor with per-field confidence, SPT N check against blows, handles three table text layouts (pypdf 6 and 7), 8 new tests |
 | 5 | `UC2 step 5: OCR scanned pages with Tesseract` | OCR step with confidence, scanned pages re-classified, OCR confidence carried into extracted values, engine-choice note, 5 new tests |
-| 6 | (next) | Validate: depth checks, review queue, CSV export |
+| 6 | `UC2 step 6: validate borings, review list and CSV export` | Engineering sanity checks, review items (error or check), review status per boring, CSV export with page traceability, 11 new tests |
+| 7 | (next) | Review screen: FastAPI endpoints and a React page to accept or correct flagged values |
