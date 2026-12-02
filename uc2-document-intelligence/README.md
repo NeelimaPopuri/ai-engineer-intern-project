@@ -10,7 +10,7 @@ Extraction runs in two modes, switched with `EXTRACTOR` in `.env`:
 - `rules` (free, default): pypdf for digital text (pure Python, so Windows Application Control does not block it), Tesseract OCR for scans, then rules and regular expressions.
 - `claude` (later): Claude vision reads page images and returns fields as JSON, for handwritten and unusual layouts.
 
-**Status:** Step 4 of the build. Pipeline steps 1 (ingest), 2 (classify) and 4 (extract, rules engine) work on the synthetic sample report; 19 tests pass. Step 3 (OCR for scanned pages) is next.
+**Status:** Step 5 of the build. Part 1 runs end to end on the free engine: ingest, classify, OCR for scanned pages, and rules extraction. Both borings in the synthetic sample report are read correctly, including the scanned one; 25 tests pass.
 
 ## How the project is organised: it follows the pipeline
 
@@ -31,7 +31,7 @@ PART 2: TRUST AND USE THE DATA                         backend/app/review/
 |---|---|---|---|
 | 1 Ingest | Take a whole report PDF, record its hash, page count and which pages are scans | Re-running the same file must not duplicate data | `extract/step1_ingest.py`, `scripts/1_ingest_reports.py` |
 | 2 Classify | Label each page: boring log, lab results, site plan, text, or needs OCR; with a confidence and the clues used | Only a few pages in a 100-page report are logs | `extract/step2_classify.py`, `scripts/2_classify_pages.py` |
-| 3 Read text | Use the PDF's text layer; OCR the page if there is none | Old reports are scans with no text layer | `extract/step3_read.py` |
+| 3 Read text | Pages with no text layer: take the page image and read it with Tesseract OCR, with a confidence score; then classify again | Old reports are scans with no text layer | `extract/step3_read.py`, `scripts/3_ocr_pages.py` |
 | 4 Extract | Turn a log page into a boring (ID, project, location, elevation, date, method, water levels) and layers (depths, description, USCS, sample, blows, N), each with a confidence | This is the data Stage1 and the models need | `extract/step4_rules.py`, `scripts/4_extract_borings.py`; `extract/step4_claude.py` later |
 | 5 Validate | Check depths increase, N values are sensible, units are set; score confidence | Never trust extracted numbers blindly | `review/step5_validate.py` |
 | 6 Store | Save borings, samples and lab results with page references | One searchable database for all reports | `models.py` |
@@ -41,6 +41,7 @@ PART 2: TRUST AND USE THE DATA                         backend/app/review/
 ## Documents
 
 - [Problem statement (STAR)](docs/problem-statement.md)
+- [Why the free engine first](docs/engine-choice.md)
 
 ## Run it
 
@@ -53,7 +54,8 @@ python -m venv .venv                                         # first time only
 .venv/Scripts/python.exe ../scripts/0_make_sample_report.py   # writes data/samples/synthetic_report_01.pdf
 .venv/Scripts/python.exe ../scripts/1_ingest_reports.py       # step 1 on every PDF in data/samples
 .venv/Scripts/python.exe ../scripts/2_classify_pages.py       # step 2: label every new page
-.venv/Scripts/python.exe ../scripts/4_extract_borings.py      # step 4: read every boring-log page (script 3 = OCR, later)
+.venv/Scripts/python.exe ../scripts/3_ocr_pages.py            # step 3: OCR scanned pages, then classify them
+.venv/Scripts/python.exe ../scripts/4_extract_borings.py      # step 4: read every boring-log page
 .venv/Scripts/python.exe -m pytest                            # tests
 ```
 
@@ -61,7 +63,7 @@ There are no database migrations yet. When a step adds columns, delete `backend/
 
 The sample report is synthetic (fictional data, clearly labelled) with four pages: text, boring log B-1, lab results, and boring log B-2 as an image only to imitate a scan.
 
-Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from the UB Mannheim build and set `TESSERACT_CMD` in `.env`.
+Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from the UB Mannheim build. If it is not in `C:\Program Files\Tesseract-OCR`, set `TESSERACT_CMD` in `.env`. Without Tesseract the other steps still run and the OCR test is skipped.
 
 ## Build log
 
@@ -70,5 +72,6 @@ Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from 
 | 1 | `UC2 step 1: scaffold project and STAR problem statement` | This README, problem statement, settings, requirements |
 | 2 | `UC2 step 2: ingest PDFs and record pages` | Database tables (reports, pages), ingest step, synthetic sample report, 5 tests |
 | 3 | `UC2 step 3: classify pages with explainable keyword rules` | Page classifier with confidence and clues, page text stored at ingest, 7 new tests |
-| 4 | `UC2 step 4: extract boring and layer fields with rules` | Boring and layer tables, rules extractor with per-field confidence, SPT N check against blows, 7 new tests |
-| 5 | (next) | OCR for scanned pages (Tesseract), or Claude vision if Windows blocks Tesseract |
+| 4 | `UC2 step 4: extract boring and layer fields with rules` | Boring and layer tables, rules extractor with per-field confidence, SPT N check against blows, handles three table text layouts (pypdf 6 and 7), 8 new tests |
+| 5 | `UC2 step 5: OCR scanned pages with Tesseract` | OCR step with confidence, scanned pages re-classified, OCR confidence carried into extracted values, engine-choice note, 5 new tests |
+| 6 | (next) | Validate: depth checks, review queue, CSV export |

@@ -22,6 +22,7 @@ class Report(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     filename: Mapped[str] = mapped_column(String(255))
     sha256: Mapped[str] = mapped_column(String(64), unique=True)
+    source_path: Mapped[str] = mapped_column(String(500))  # where the PDF was read from
     page_count: Mapped[int]
     status: Mapped[str] = mapped_column(String(20), default="ingested")
     ingested_at: Mapped[datetime] = mapped_column(default=_now)
@@ -42,7 +43,9 @@ class Page(Base):
     page_number: Mapped[int]  # 1-based, as a person would say it
     has_text_layer: Mapped[bool]  # False = scanned image, needs OCR in step 3
     char_count: Mapped[int]
-    text: Mapped[str] = mapped_column(Text, default="")  # from the text layer; OCR text later
+    text: Mapped[str] = mapped_column(Text, default="")
+    text_source: Mapped[str] = mapped_column(String(10), default="pdf")  # "pdf" or "ocr"
+    ocr_confidence: Mapped[float | None] = mapped_column(default=None)  # 0 to 1, OCR pages only
     # Filled in by the classify step: boring_log, lab_results, site_plan, text, needs_ocr
     page_type: Mapped[str | None] = mapped_column(String(30), default=None)
     page_type_confidence: Mapped[float | None] = mapped_column(default=None)

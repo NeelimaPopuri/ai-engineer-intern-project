@@ -53,7 +53,9 @@ def ingest_report(session: Session, path: str | Path) -> Report:
 
     if not pages:
         raise IngestError(f"The PDF has no pages: {path.name}")
-    report = Report(filename=path.name, sha256=sha, page_count=len(pages))
+    report = Report(
+        filename=path.name, sha256=sha, source_path=str(path.resolve()), page_count=len(pages)
+    )
     for number, page in enumerate(pages, start=1):
         try:
             text = page.extract_text() or ""

@@ -184,6 +184,14 @@ def extract_boring_log(text: str) -> BoringData:
     return data
 
 
+def _apply_ocr_confidence(data: BoringData, ocr_confidence: float) -> None:
+    """Values read through OCR can be no surer than the OCR itself."""
+    data.field_confidence = {k: round(v * ocr_confidence, 2) for k, v in data.field_confidence.items()}
+    for layer in data.layers:
+        layer.confidence = round(layer.confidence * ocr_confidence, 2)
+        layer.notes.append(f"read by OCR ({ocr_confidence:.0%} sure)")
+
+
 def extract_borings(session: Session, report_id: int | None = None, redo: bool = False) -> list[Boring]:
     """Run the rules extractor on boring-log pages that have not been extracted yet."""
     query = select(Page).where(Page.page_type == BORING_LOG)
@@ -198,6 +206,8 @@ def extract_borings(session: Session, report_id: int | None = None, redo: bool =
             session.delete(existing)
             session.flush()
         data = extract_boring_log(page.text)
+        if page.text_source == "ocr":
+            _apply_ocr_confidence(data, page.ocr_confidence or 0.0)
         boring = Boring(
             report_id=page.report_id, page_id=page.id, extractor="rules",
             field_confidence=data.field_confidence, **data.fields,
