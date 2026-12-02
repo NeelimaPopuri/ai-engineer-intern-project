@@ -6,7 +6,7 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./uc2.db"
     app_api_key: str = "choose-a-local-dev-key"
-    # "rules" = free: pdfplumber text + Tesseract OCR + rules; "claude" = Claude vision
+    # "rules" = free: pypdf text + Tesseract OCR + rules; "claude" = Claude vision
     extractor: str = "rules"
     tesseract_cmd: str = ""  # full path to tesseract.exe on Windows; empty = use PATH
     anthropic_api_key: str = ""

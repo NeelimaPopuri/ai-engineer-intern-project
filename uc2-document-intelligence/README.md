@@ -7,10 +7,10 @@ Turns scanned geotechnical reports into structured boring-log data: boring ID, l
 **Stack plan:** Python 3.12, FastAPI, SQLAlchemy with Alembic (SQLite locally), React (Vite) for the review screen.
 Extraction runs in two modes, switched with `EXTRACTOR` in `.env`:
 
-- `rules` (free, default): pdfplumber for digital text, Tesseract OCR for scans, then rules and regular expressions.
+- `rules` (free, default): pypdf for digital text (pure Python, so Windows Application Control does not block it), Tesseract OCR for scans, then rules and regular expressions.
 - `claude` (later): Claude vision reads page images and returns fields as JSON, for handwritten and unusual layouts.
 
-**Status:** Step 1 of the build. Folder, problem statement and settings are in place; no pipeline code yet.
+**Status:** Step 2 of the build. Pipeline step 1 (ingest) works on a synthetic sample report; 5 tests pass.
 
 ## How the project is organised: it follows the pipeline
 
@@ -28,7 +28,7 @@ PART 2: TRUST AND USE THE DATA                         backend/app/review/
 
 | Step | What happens | Why we need it | File (planned) |
 |---|---|---|---|
-| 1 Ingest | Take a whole report PDF, record its hash and page count | Re-running the same file must not duplicate data | `extract/step1_ingest.py` |
+| 1 Ingest | Take a whole report PDF, record its hash, page count and which pages are scans | Re-running the same file must not duplicate data | `extract/step1_ingest.py`, `scripts/1_ingest_reports.py` |
 | 2 Classify | Label each page: boring log, lab results, site plan, text | Only a few pages in a 100-page report are logs | `extract/step2_classify.py` |
 | 3 Read text | Use the PDF's text layer; OCR the page if there is none | Old reports are scans with no text layer | `extract/step3_read.py` |
 | 4 Extract | Turn a log page into rows: depths, soil, SPT N, water level | This is the data Stage1 and the models need | `extract/step4_rules.py`, `extract/step4_claude.py` |
@@ -43,13 +43,18 @@ PART 2: TRUST AND USE THE DATA                         backend/app/review/
 
 ## Run it
 
-Nothing to run yet. From Step 2 on:
+Copy `.env.example` to `.env`. Then, from this folder:
 
 ```bash
 cd backend
-python -m venv .venv
+python -m venv .venv                                         # first time only
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+.venv/Scripts/python.exe ../scripts/0_make_sample_report.py   # writes data/samples/synthetic_report_01.pdf
+.venv/Scripts/python.exe ../scripts/1_ingest_reports.py       # step 1 on every PDF in data/samples
+.venv/Scripts/python.exe -m pytest                            # tests
 ```
+
+The sample report is synthetic (fictional data, clearly labelled) with four pages: text, boring log B-1, lab results, and boring log B-2 as an image only to imitate a scan.
 
 Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from the UB Mannheim build and set `TESSERACT_CMD` in `.env`.
 
@@ -58,4 +63,5 @@ Tesseract OCR is needed for scanned pages (step 3). On Windows, install it from 
 | Step | Commit message | What it adds |
 |---|---|---|
 | 1 | `UC2 step 1: scaffold project and STAR problem statement` | This README, problem statement, settings, requirements |
-| 2 | (next) | Sample public boring-log PDFs and the ingest step |
+| 2 | `UC2 step 2: ingest PDFs and record pages` | Database tables (reports, pages), ingest step, synthetic sample report, 5 tests |
+| 3 | (next) | Classify pages: boring log, lab results, text |
