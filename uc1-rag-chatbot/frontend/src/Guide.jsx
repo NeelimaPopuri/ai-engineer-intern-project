@@ -1,168 +1,89 @@
-import { Ban, CalendarClock, HelpCircle, Lightbulb, Library, MousePointerClick } from "lucide-react";
+import { CalendarClock, HelpCircle, Library } from "lucide-react";
 
-// Example questions are taken from the evaluation set (data/eval_questions.json), so each one is
-// known to be answerable from the library. Each one also sets the date it makes sense for.
-function examples(today) {
-  return [
-    {
-      title: "Who must report?",
-      items: [
-        {
-          q: "What net turnover and employee numbers can Member States use to exempt undertakings from the sustainability reporting measures?",
-          asOf: "2026-06-01",
-        },
-      ],
-    },
-    {
-      title: "When must they report?",
-      items: [
-        {
-          q: "Which companies had to report in 2026 under the original timetable, and what did the stop-the-clock directive change?",
-          asOf: "2025-06-01",
-        },
-      ],
-    },
-    {
-      title: "What must be reported?",
-      items: [{ q: "From which financial year do the revised ESRS apply?", asOf: today }],
-    },
-  ];
-}
-
-const GLOSSARY = [
-  ["CSRD", "EU law on who must publish a sustainability report."],
-  ["ESRS", "The standards for what goes in that report."],
-  ["Omnibus I", "2026 law that cut who must report and what."],
-  ["Stop-the-clock", "2025 law that delayed reporting start dates."],
-  ["Undertaking", "Legal word for a company."],
-  ["Version in force", "The text of a law that applied on a given day."],
+// Same question, two dates, three possible outcomes. Each row was checked on both dates against the live
+// backend: out of scope (refused both times), law not yet in force (refused, then answered), and law
+// amended (original CSRD in 2024, Omnibus I in 2026, so the answer changes).
+const DATE_PAIRS = [
+  {
+    outcome: "No answer on either date",
+    label: "US SEC climate rules",
+    q: "What are the SEC climate disclosure rules in the United States?",
+    dates: [
+      { asOf: "2024-06-01", result: "Not in library" },
+      { asOf: "2026-06-01", result: "Not in library" },
+    ],
+  },
+  {
+    outcome: "Answer on one date only",
+    label: "Exemption thresholds",
+    q: "What net turnover and employee numbers can Member States use to exempt undertakings from the sustainability reporting measures?",
+    dates: [
+      { asOf: "2024-06-01", result: "Not in the law yet" },
+      { asOf: "2026-06-01", result: "EUR 450m, 1,000 staff" },
+    ],
+  },
+  {
+    outcome: "Different answer per date",
+    label: "Employee threshold",
+    q: "How many employees must an undertaking have for the sustainability reporting rules to apply?",
+    dates: [
+      { asOf: "2024-06-01", result: "More than 500" },
+      { asOf: "2026-06-01", result: "More than 1,000" },
+    ],
+  },
 ];
 
 const OVERVIEW = [
-  {
-    icon: HelpCircle,
-    title: "Why",
-    points: [
-      "EU companies must publish a yearly sustainability report.",
-      "The rules changed several times since 2022.",
-      "The right answer depends on the date.",
-    ],
-  },
-  {
-    icon: Library,
-    title: "What",
-    points: [
-      "Answers questions on CSRD and ESRS rules.",
-      "Uses 10 official EU documents only.",
-      "Shows the exact passage behind every answer.",
-      "Legal text outranks guidance pages.",
-    ],
-  },
-  {
-    icon: CalendarClock,
-    title: "How",
-    points: [
-      "Pick a date: it uses the law version in force that day.",
-      "Pick a jurisdiction: EU only for now (EU = All).",
-      "Ask, then check the cited passages.",
-    ],
-  },
+  { icon: HelpCircle, title: "Why", points: ["EU reporting rules changed several times since 2022.", "The answer depends on the date."] },
+  { icon: Library, title: "What", points: ["Answers from 10 official EU documents only.", "Shows the passage behind every answer."] },
+  { icon: CalendarClock, title: "How", points: ["Pick a date, then ask.", "Check the cited sources."] },
 ];
 
-function Tile({ icon: Icon, title, points }) {
+export default function Guide({ onPick }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-black/20 p-4">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-        <Icon size={16} strokeWidth={2} aria-hidden="true" /> {title}
-      </h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-300">
-        {points.map((p) => (
-          <li key={p}>{p}</li>
+    <section className="panel p-4">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {OVERVIEW.map(({ icon: Icon, title, points }) => (
+          <div key={title}>
+            <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-300">
+              <Icon size={14} strokeWidth={2} aria-hidden="true" /> {title}
+            </h2>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs leading-snug text-slate-400">
+              {points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-300">Same question, different dates</h2>
+      <p className="mt-0.5 text-[11px] text-slate-500">Pick a date to load the question, press Ask, then try the other date.</p>
+      <ul className="mt-2 space-y-2">
+        {DATE_PAIRS.map((pair) => (
+          <li key={pair.q} className="flex flex-wrap items-center gap-2 rounded-md border border-white/10 bg-black/20 p-2">
+            <span className="min-w-[9rem] flex-1 text-xs text-slate-200" title={pair.q}>
+              <span className="block text-[10px] font-semibold uppercase tracking-wide text-orange-300/80">{pair.outcome}</span>
+              {pair.label}
+            </span>
+            {pair.dates.map((d) => (
+              <button
+                key={d.asOf}
+                type="button"
+                onClick={() => onPick({ q: pair.q, asOf: d.asOf })}
+                className="rounded border border-white/10 px-2 py-1 text-left text-[11px] leading-tight text-slate-300 hover:border-orange-400/60"
+              >
+                <span className="block font-medium text-slate-100">{d.asOf}</span>
+                {d.result}
+              </button>
+            ))}
+          </li>
         ))}
       </ul>
-    </div>
-  );
-}
 
-export default function Guide({ today, onPick }) {
-  return (
-    <div className="flex flex-col gap-5">
-      <section className="panel p-5">
-        <h2 className="text-base font-semibold">What is this tool?</h2>
-        <p className="mt-1 text-sm text-slate-300">Answers EU sustainability-reporting questions, with sources.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {OVERVIEW.map((t) => (
-            <Tile key={t.title} {...t} />
-          ))}
-        </div>
-      </section>
-
-      <section className="panel p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <MousePointerClick size={16} strokeWidth={2} aria-hidden="true" /> What you can ask
-        </h2>
-        <p className="mt-1 text-xs text-slate-400">Click an example, then press Ask.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {examples(today).map((group) => (
-            <div key={group.title}>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">{group.title}</h3>
-              <ul className="mt-2 space-y-2">
-                {group.items.map((item) => (
-                  <li key={item.q}>
-                    <button
-                      type="button"
-                      onClick={() => onPick(item)}
-                      className="w-full rounded-md border border-white/10 bg-black/20 p-3 text-left text-xs leading-relaxed text-slate-200 hover:border-orange-400/60"
-                    >
-                      {item.q}
-                      <span className="mt-1 block text-[11px] text-slate-500">as of {item.asOf}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 rounded-md bg-white/5 p-3 text-xs leading-relaxed text-slate-300">
-          <strong className="text-slate-100">Try this:</strong> ask the first question as of 2026-06-01, then as of 2024-06-01. The
-          answer changes with the date.
-        </p>
-      </section>
-
-      <section className="grid gap-3 sm:grid-cols-2">
-        <div className="panel p-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Lightbulb size={16} strokeWidth={2} aria-hidden="true" /> A good question
-          </h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-300">
-            <li>Names a rule or article ("Article 29b", "ESRS 1").</li>
-            <li>Asks for one thing: a number, date, requirement or change.</li>
-            <li>Uses the date your question is about.</li>
-          </ul>
-        </div>
-        <div className="panel p-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Ban size={16} strokeWidth={2} aria-hidden="true" /> Not for this tool
-          </h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-300">
-            <li>General knowledge or news (it will decline).</li>
-            <li>National laws (only EU texts are loaded).</li>
-            <li>Legal advice on your own company.</li>
-          </ul>
-        </div>
-      </section>
-
-      <details className="panel p-5">
-        <summary className="cursor-pointer text-sm font-semibold">Words you will see</summary>
-        <dl className="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
-          {GLOSSARY.map(([term, meaning]) => (
-            <div key={term}>
-              <dt className="inline font-semibold text-slate-100">{term}: </dt>
-              <dd className="inline">{meaning}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-    </div>
+      <p className="mt-3 text-[11px] text-slate-500">
+        Not for general knowledge, national laws or legal advice on your own company.
+      </p>
+    </section>
   );
 }
