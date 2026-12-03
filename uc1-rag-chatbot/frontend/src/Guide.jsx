@@ -1,4 +1,4 @@
-import { Ban, CalendarClock, Globe, Lightbulb, Library, MousePointerClick } from "lucide-react";
+import { Ban, CalendarClock, HelpCircle, Lightbulb, Library, MousePointerClick } from "lucide-react";
 
 // Example questions are taken from the evaluation set (data/eval_questions.json), so each one is
 // known to be answerable from the library. Each one also sets the date it makes sense for.
@@ -9,10 +9,6 @@ function examples(today) {
       items: [
         {
           q: "What net turnover and employee numbers can Member States use to exempt undertakings from the sustainability reporting measures?",
-          asOf: "2026-06-01",
-        },
-        {
-          q: "What did Omnibus I say about limiting scope to undertakings with more than 1 000 employees?",
           asOf: "2026-06-01",
         },
       ],
@@ -28,34 +24,62 @@ function examples(today) {
     },
     {
       title: "What must be reported?",
-      items: [
-        { q: "What are the cross-cutting standards ESRS 1 and ESRS 2?", asOf: "2024-06-01" },
-        { q: "From which financial year do the revised ESRS apply?", asOf: today },
-      ],
-    },
-    {
-      title: "Who checks the report?",
-      items: [{ q: "What does the Directive say about limited assurance standards for auditors?", asOf: "2026-06-01" }],
+      items: [{ q: "From which financial year do the revised ESRS apply?", asOf: today }],
     },
   ];
 }
 
 const GLOSSARY = [
-  ["CSRD", "Corporate Sustainability Reporting Directive: the EU law that says which companies must publish a sustainability report."],
-  ["ESRS", "European Sustainability Reporting Standards: the detailed rules for what goes into that report."],
-  ["Omnibus I", "A 2026 EU law that changed who must report and what they must report, to reduce the burden on companies."],
-  ["Stop-the-clock", "A 2025 EU law that postponed the reporting start dates for later groups of companies."],
-  ["Undertaking", "The legal word for a company or business."],
-  ["Version in force", "The text of a law that applied on a given day. Laws are amended, so each amendment creates a new version."],
+  ["CSRD", "EU law on who must publish a sustainability report."],
+  ["ESRS", "The standards for what goes in that report."],
+  ["Omnibus I", "2026 law that cut who must report and what."],
+  ["Stop-the-clock", "2025 law that delayed reporting start dates."],
+  ["Undertaking", "Legal word for a company."],
+  ["Version in force", "The text of a law that applied on a given day."],
 ];
 
-function Tile({ icon: Icon, title, children }) {
+const OVERVIEW = [
+  {
+    icon: HelpCircle,
+    title: "Why",
+    points: [
+      "EU companies must publish a yearly sustainability report.",
+      "The rules changed several times since 2022.",
+      "The right answer depends on the date.",
+    ],
+  },
+  {
+    icon: Library,
+    title: "What",
+    points: [
+      "Answers questions on CSRD and ESRS rules.",
+      "Uses 10 official EU documents only.",
+      "Shows the exact passage behind every answer.",
+      "Legal text outranks guidance pages.",
+    ],
+  },
+  {
+    icon: CalendarClock,
+    title: "How",
+    points: [
+      "Pick a date: it uses the law version in force that day.",
+      "Pick a jurisdiction: EU only for now (EU = All).",
+      "Ask, then check the cited passages.",
+    ],
+  },
+];
+
+function Tile({ icon: Icon, title, points }) {
   return (
     <div className="rounded-lg border border-white/10 bg-black/20 p-4">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
         <Icon size={16} strokeWidth={2} aria-hidden="true" /> {title}
       </h3>
-      <p className="mt-2 text-xs leading-relaxed text-slate-300">{children}</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-300">
+        {points.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -65,25 +89,11 @@ export default function Guide({ today, onPick }) {
     <div className="flex flex-col gap-5">
       <section className="panel p-5">
         <h2 className="text-base font-semibold">What is this tool?</h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-300">
-          Large companies in the EU must publish a yearly report on their environmental, social and governance impact. The rules for
-          that report sit in a set of EU laws and standards, and they have changed several times since 2022. This tool answers
-          questions about those rules and shows the exact passage it used, so you can check every answer yourself.
-        </p>
+        <p className="mt-1 text-sm text-slate-300">Answers EU sustainability-reporting questions, with sources.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <Tile icon={Library} title="What it knows">
-            10 official EU documents: the reporting law (CSRD) in three versions, two laws that amended it (stop-the-clock and Omnibus I),
-            the reporting standards (ESRS) in two versions, and three Commission and EFRAG pages. Nothing outside these. Legal text always
-            outranks news and guidance pages.
-          </Tile>
-          <Tile icon={CalendarClock} title="Why it asks for a date">
-            Rules change, so the same question can have a different answer in 2024 and in 2026. Pick the date you care about, such as the
-            end of the year you are reporting on, and the tool uses the version of each law that applied on that day.
-          </Tile>
-          <Tile icon={Globe} title="Why it asks for a jurisdiction">
-            A law applies to one legal area. Jurisdiction limits the search to that area. This library holds EU texts only, so "EU" and
-            "All" give the same results today. National laws can be added later.
-          </Tile>
+          {OVERVIEW.map((t) => (
+            <Tile key={t.title} {...t} />
+          ))}
         </div>
       </section>
 
@@ -91,8 +101,8 @@ export default function Guide({ today, onPick }) {
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <MousePointerClick size={16} strokeWidth={2} aria-hidden="true" /> What you can ask
         </h2>
-        <p className="mt-1 text-xs text-slate-400">Click an example to fill the question and set a suitable date. Then press Ask.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <p className="mt-1 text-xs text-slate-400">Click an example, then press Ask.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {examples(today).map((group) => (
             <div key={group.title}>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">{group.title}</h3>
@@ -114,8 +124,8 @@ export default function Guide({ today, onPick }) {
           ))}
         </div>
         <p className="mt-4 rounded-md bg-white/5 p-3 text-xs leading-relaxed text-slate-300">
-          <strong className="text-slate-100">Try this:</strong> ask the first question as of 2026-06-01, then change the date to 2024-06-01
-          and ask again. The date decides which version of the law answers.
+          <strong className="text-slate-100">Try this:</strong> ask the first question as of 2026-06-01, then as of 2024-06-01. The
+          answer changes with the date.
         </p>
       </section>
 
@@ -125,9 +135,9 @@ export default function Guide({ today, onPick }) {
             <Lightbulb size={16} strokeWidth={2} aria-hidden="true" /> A good question
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-300">
-            <li>Names a rule, a standard or an article, such as "Article 29b" or "ESRS 1".</li>
-            <li>Says what you want to know: a number, a date, a requirement or a change.</li>
-            <li>Sets the date to the day your question is about.</li>
+            <li>Names a rule or article ("Article 29b", "ESRS 1").</li>
+            <li>Asks for one thing: a number, date, requirement or change.</li>
+            <li>Uses the date your question is about.</li>
           </ul>
         </div>
         <div className="panel p-5">
@@ -135,9 +145,9 @@ export default function Guide({ today, onPick }) {
             <Ban size={16} strokeWidth={2} aria-hidden="true" /> Not for this tool
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-300">
-            <li>General knowledge, such as capitals, weather or news. It will decline.</li>
-            <li>Laws of a single country. Only EU texts are loaded.</li>
-            <li>Legal advice about your own company. It reads the rules and does not decide your case.</li>
+            <li>General knowledge or news (it will decline).</li>
+            <li>National laws (only EU texts are loaded).</li>
+            <li>Legal advice on your own company.</li>
           </ul>
         </div>
       </section>
