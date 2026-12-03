@@ -143,34 +143,33 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Regulatory Change <span className="brand-gradient-text">Navigator</span>
-      </h1>
-      <p className="mt-2 text-sm text-slate-300">
-        Ask about EU sustainability reporting. Answers come only from the source library, with the version that applied on the date you pick.
-      </p>
+    <main className="mx-auto flex h-screen max-w-3xl flex-col px-4 py-5 sm:px-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Regulatory Change <span className="brand-gradient-text">Navigator</span>
+          </h1>
+          <p className="mt-1 text-xs text-slate-400">EU sustainability reporting rules, answered with sources.</p>
+        </div>
+        <div className="flex items-end gap-3 text-sm">
+          <label className="flex flex-col gap-1" title="The answer uses the version of each law in force on this date.">
+            <span className="flex items-center gap-1 text-[11px] text-slate-400">
+              <CalendarDays size={12} strokeWidth={2} /> Answer as of
+            </span>
+            <input type="date" value={asOf} onChange={changeFilter(setAsOf)} className="rounded-md border border-white/10 bg-black/20 px-2 py-1.5" />
+          </label>
+          <label className="flex flex-col gap-1" title="The library holds EU texts only, so EU and All match today.">
+            <span className="text-[11px] text-slate-400">Jurisdiction</span>
+            <select value={jurisdiction} onChange={changeFilter(setJurisdiction)} className="rounded-md border border-white/10 bg-black/20 px-2 py-1.5">
+              <option value="EU">EU</option>
+              <option value="">All</option>
+            </select>
+          </label>
+        </div>
+      </header>
 
-      <div className="card mt-6 flex flex-wrap items-end gap-4 p-4 text-sm">
-        <label className="flex max-w-[16rem] flex-col gap-1">
-          <span className="flex items-center gap-1 text-xs text-slate-400">
-            <CalendarDays size={14} strokeWidth={2} /> Answer as of
-          </span>
-          <input type="date" value={asOf} onChange={changeFilter(setAsOf)} className="rounded-md border border-white/10 bg-black/20 p-2" />
-          <span className="text-[11px] leading-snug text-slate-500">Rules change. The answer uses the version in force on this date.</span>
-        </label>
-        <label className="flex max-w-[16rem] flex-col gap-1">
-          <span className="text-xs text-slate-400">Jurisdiction</span>
-          <select value={jurisdiction} onChange={changeFilter(setJurisdiction)} className="rounded-md border border-white/10 bg-black/20 p-2">
-            <option value="EU">EU</option>
-            <option value="">All</option>
-          </select>
-          <span className="text-[11px] leading-snug text-slate-500">The legal area to search. The library holds EU texts only.</span>
-        </label>
-      </div>
-
-      <section className="mt-6 flex flex-1 flex-col gap-4" aria-live="polite">
-        {messages.length === 0 && !loading && <Guide today={today} onPick={pickExample} />}
+      <section className="mt-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto" aria-live="polite">
+        {messages.length === 0 && !loading && <Guide onPick={pickExample} />}
         {messages.map((m) => (
           <Message key={m.id} m={m} />
         ))}
@@ -189,7 +188,7 @@ export default function App() {
         </div>
       )}
 
-      <form onSubmit={submit} className="card mt-4 flex items-end gap-3 p-4">
+      <form onSubmit={submit} className="panel mt-3 flex items-end gap-3 p-3">
         <label htmlFor="q" className="sr-only">
           Your question
         </label>
@@ -214,9 +213,6 @@ export default function App() {
           Ask
         </button>
       </form>
-      <p className="mt-2 text-center text-[11px] text-slate-500">
-        Ask about EU sustainability reporting rules: who must report, when, what, or how the rules changed. General questions are declined.
-      </p>
     </main>
   );
 }
