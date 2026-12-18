@@ -1,0 +1,120 @@
+{
+  "records": 124066,
+  "true_people": 49661,
+  "persona_count": 49800,
+  "unresolved_records": 40,
+  "total_clusters": 49840,
+  "candidate_pairs_scored": 110230,
+  "all_possible_pairs": 7696124145,
+  "cluster_threshold": 0.95,
+  "confusion_matrix": {
+    "TP": 108733,
+    "FP": 111,
+    "FN": 232,
+    "TN": 7696015069
+  },
+  "precision": 0.99898,
+  "recall": 0.99787,
+  "f1": 0.99843,
+  "wrongly_merged_pairs_shared": {
+    "same_name": 15,
+    "same_ssn": 0,
+    "same_dob": 0,
+    "same_phone": 0
+  },
+  "clusters_with_conflicting_ssn": 933,
+  "singletons_by_source": [
+    {
+      "source": "csv",
+      "records": 45011,
+      "in_singleton_cluster": 3464
+    },
+    {
+      "source": "docx",
+      "records": 2000,
+      "in_singleton_cluster": 21
+    },
+    {
+      "source": "email",
+      "records": 5000,
+      "in_singleton_cluster": 51
+    },
+    {
+      "source": "html",
+      "records": 34858,
+      "in_singleton_cluster": 999
+    },
+    {
+      "source": "pdf",
+      "records": 2000,
+      "in_singleton_cluster": 17
+    },
+    {
+      "source": "scan",
+      "records": 200,
+      "in_singleton_cluster": 2
+    },
+    {
+      "source": "xlsx",
+      "records": 34997,
+      "in_singleton_cluster": 1040
+    }
+  ],
+  "threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "personas": 49438,
+      "TP": 108885,
+      "FP": 2600,
+      "FN": 80,
+      "precision": 0.97668,
+      "recall": 0.99927
+    },
+    {
+      "threshold": 0.8,
+      "personas": 49712,
+      "TP": 108802,
+      "FP": 683,
+      "FN": 163,
+      "precision": 0.99376,
+      "recall": 0.9985
+    },
+    {
+      "threshold": 0.9,
+      "personas": 49798,
+      "TP": 108763,
+      "FP": 229,
+      "FN": 202,
+      "precision": 0.9979,
+      "recall": 0.99815
+    },
+    {
+      "threshold": 0.95,
+      "personas": 49840,
+      "TP": 108733,
+      "FP": 111,
+      "FN": 232,
+      "precision": 0.99898,
+      "recall": 0.99787
+    },
+    {
+      "threshold": 0.99,
+      "personas": 49881,
+      "TP": 108699,
+      "FP": 6,
+      "FN": 266,
+      "precision": 0.99994,
+      "recall": 0.99756
+    },
+    {
+      "threshold": 0.999,
+      "personas": 49902,
+      "TP": 108675,
+      "FP": 0,
+      "FN": 290,
+      "precision": 1.0,
+      "recall": 0.99734
+    }
+  ],
+  "runtime_seconds": 13.8
+}

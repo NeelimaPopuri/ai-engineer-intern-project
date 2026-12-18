@@ -1,0 +1,12 @@
+faker
+polars
+fastexcel
+pymupdf
+pytesseract
+python-docx
+lxml
+openpyxl
+pillow
+splink>=5
+duckdb
+pandas
